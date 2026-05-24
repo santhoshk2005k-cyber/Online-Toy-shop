@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Login — ToyLand Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.card{background:#fff;border-radius:24px;padding:40px 36px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.logo{font-family:'Fredoka One',cursive;font-size:2rem;background:linear-gradient(135deg,#FF6B6B,#A855F7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin-bottom:6px;}
+.icon{text-align:center;font-size:2.5rem;margin-bottom:10px;}
+.sub{text-align:center;color:#6B7280;font-size:0.84rem;margin-bottom:28px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;}
+.fg{margin-bottom:18px;}
+.fg label{display:block;font-size:0.76rem;font-weight:700;color:#374151;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.04em;}
+.fg input{width:100%;padding:11px 14px;border:2px solid #E5E7EB;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.9rem;color:#374151;transition:border-color 0.2s;}
+.fg input:focus{outline:none;border-color:#FF6B6B;}
+.login-btn{width:100%;background:linear-gradient(135deg,#FF6B6B,#A855F7);color:#fff;border:none;padding:13px;border-radius:12px;font-size:0.95rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:6px;transition:opacity 0.2s;}
+.login-btn:hover{opacity:0.9;}
+.login-btn:disabled{opacity:0.6;cursor:not-allowed;}
+.err{background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;padding:10px 14px;border-radius:9px;font-size:0.83rem;font-weight:600;margin-bottom:14px;display:none;}
+.err.show{display:block;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">🔐</div>
+  <div class="logo">ToyLand</div>
+  <div class="sub">Admin Portal</div>
+  <div class="err" id="err"></div>
+  <div class="fg"><label>Email Address</label><input type="email" id="email" placeholder="Enter your admin email" autocomplete="email"/></div>
+  <div class="fg"><label>Password</label><input type="password" id="pwd" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+  <button class="login-btn" id="login-btn" onclick="doLogin()">Login to Admin 🚀</button>
+</div>
+<script>
+async function doLogin(){
+  const email=document.getElementById('email').value.trim();
+  const pwd=document.getElementById('pwd').value.trim();
+  const err=document.getElementById('err');
+  const btn=document.getElementById('login-btn');
+  err.classList.remove('show');
+  if(!email||!pwd){err.textContent='Please enter email and password.';err.classList.add('show');return;}
+  btn.disabled=true;btn.textContent='Logging in…';
+  try{
+    const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pwd})});
+    const d=await r.json();
+    if(d.success)window.location.href='/admin';
+    else{err.textContent=d.error||'Invalid email or password.';err.classList.add('show');}
+  }catch(e){err.textContent='Server error. Is Flask running?';err.classList.add('show');}
+  finally{btn.disabled=false;btn.textContent='Login to Admin 🚀';}
+}
+</script>
+</body>
+</html>

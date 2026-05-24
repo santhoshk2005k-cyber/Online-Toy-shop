@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ToyLand — Fun for Everyone!</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet"/>
+<style>
+:root{--primary:#FF6B6B;--secondary:#4ECDC4;--yellow:#FFE66D;--purple:#A855F7;--blue:#3B82F6;--dark:#1F2937;--text:#374151;--muted:#6B7280;--light:#F9FAFB;--white:#FFFFFF;--border:#E5E7EB;--card:#FFFFFF;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--light);color:var(--text);}
+a{text-decoration:none;color:inherit;}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:100;background:rgba(255,255,255,0.96);backdrop-filter:blur(10px);border-bottom:2px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;height:66px;box-shadow:0 2px 12px rgba(0,0,0,0.06);}
+.logo{font-family:'Fredoka One',cursive;font-size:1.6rem;background:linear-gradient(135deg,var(--primary),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-links{display:flex;gap:24px;align-items:center;}
+.nav-links a{font-size:0.88rem;font-weight:700;color:var(--muted);transition:color 0.2s;}
+.nav-links a:hover{color:var(--primary);}
+.cart-btn{background:var(--primary);color:#fff;border:none;padding:9px 20px;border-radius:25px;font-size:0.88rem;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;display:flex;align-items:center;gap:7px;transition:background 0.2s;}
+.cart-btn:hover{background:#e55a5a;}
+.cart-badge{background:#fff;color:var(--primary);border-radius:50%;width:18px;height:18px;font-size:0.7rem;font-weight:900;display:flex;align-items:center;justify-content:center;}
+
+/* HERO */
+.hero{min-height:100vh;background:linear-gradient(135deg,#667eea 0%,#764ba2 50%,#f093fb 100%);display:flex;align-items:center;padding:100px 5% 60px;position:relative;overflow:hidden;}
+.hero::before{content:'🧸';position:absolute;top:10%;right:5%;font-size:8rem;opacity:0.15;animation:float 3s ease-in-out infinite;}
+.hero::after{content:'🚀';position:absolute;bottom:15%;right:15%;font-size:5rem;opacity:0.15;animation:float 4s ease-in-out infinite reverse;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-20px);}}
+.hero-content{max-width:600px;position:relative;}
+.hero-tag{display:inline-block;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);color:#fff;font-size:0.8rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:20px;}
+.hero h1{font-family:'Fredoka One',cursive;font-size:clamp(2.8rem,6vw,4.5rem);color:#fff;line-height:1.1;margin-bottom:18px;}
+.hero h1 span{color:var(--yellow);}
+.hero p{color:rgba(255,255,255,0.85);font-size:1.05rem;line-height:1.7;margin-bottom:32px;max-width:460px;}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;}
+.btn-white{background:#fff;color:var(--purple);padding:13px 28px;border-radius:30px;font-weight:800;font-size:0.92rem;border:none;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;font-family:'Nunito',sans-serif;box-shadow:0 4px 15px rgba(0,0,0,0.15);}
+.btn-white:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,0.2);}
+.btn-outline-w{background:transparent;color:#fff;border:2px solid rgba(255,255,255,0.6);padding:13px 28px;border-radius:30px;font-weight:700;font-size:0.92rem;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s;}
+.btn-outline-w:hover{background:rgba(255,255,255,0.15);}
+.hero-emojis{display:flex;gap:16px;margin-top:36px;font-size:2.5rem;}
+
+/* STATS */
+.stats-bar{background:var(--dark);display:flex;justify-content:center;}
+.stat-item{flex:1;max-width:220px;padding:24px 20px;text-align:center;border-right:1px solid rgba(255,255,255,0.08);}
+.stat-item:last-child{border-right:none;}
+.stat-num{font-family:'Fredoka One',cursive;font-size:2rem;color:var(--yellow);}
+.stat-lbl{font-size:0.76rem;color:rgba(255,255,255,0.45);letter-spacing:0.06em;margin-top:3px;}
+
+/* SECTIONS */
+section{padding:80px 5%;}
+.section-header{text-align:center;margin-bottom:48px;}
+.section-tag{display:inline-block;background:rgba(255,107,107,0.1);color:var(--primary);font-size:0.76rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:12px;}
+.section-title{font-family:'Fredoka One',cursive;font-size:clamp(1.8rem,3.5vw,2.6rem);color:var(--dark);margin-bottom:10px;}
+.section-sub{color:var(--muted);font-size:0.97rem;max-width:460px;margin:0 auto;line-height:1.7;}
+
+/* CATEGORIES */
+#categories{background:var(--white);}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px;}
+.cat-card{background:var(--light);border-radius:16px;padding:20px 14px;text-align:center;cursor:pointer;transition:all 0.2s;border:2px solid transparent;}
+.cat-card:hover,.cat-card.active{background:#fff;border-color:var(--primary);box-shadow:0 6px 20px rgba(255,107,107,0.15);transform:translateY(-2px);}
+.cat-emoji{font-size:2.4rem;margin-bottom:8px;}
+.cat-name{font-size:0.82rem;font-weight:700;color:var(--dark);}
+.cat-count{font-size:0.72rem;color:var(--muted);margin-top:2px;}
+
+/* PRODUCTS */
+#products{background:var(--light);}
+.products-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;}
+.products-toolbar h3{font-family:'Fredoka One',cursive;font-size:1.3rem;color:var(--dark);}
+.search-box{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--border);border-radius:25px;padding:8px 16px;transition:border-color 0.2s;}
+.search-box:focus-within{border-color:var(--primary);}
+.search-box input{border:none;outline:none;font-family:'Nunito',sans-serif;font-size:0.88rem;width:200px;color:var(--text);}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px;}
+.product-card{background:var(--white);border-radius:18px;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s;border:1px solid var(--border);}
+.product-card:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(0,0,0,0.1);}
+.product-img{height:200px;background:linear-gradient(135deg,#f8f9ff,#e8f4fd);display:flex;align-items:center;justify-content:center;font-size:5rem;position:relative;overflow:hidden;}
+.product-img img{width:100%;height:100%;object-fit:cover;}
+.product-img .fallback{font-size:5rem;}
+.badge-featured{position:absolute;top:10px;left:10px;background:var(--yellow);color:var(--dark);font-size:0.68rem;font-weight:800;padding:3px 9px;border-radius:20px;}
+.badge-sale{position:absolute;top:10px;right:10px;background:var(--primary);color:#fff;font-size:0.68rem;font-weight:800;padding:3px 9px;border-radius:20px;}
+.product-body{padding:14px;}
+.product-category{font-size:0.72rem;font-weight:700;color:var(--secondary);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;}
+.product-name{font-size:0.97rem;font-weight:800;color:var(--dark);margin-bottom:6px;line-height:1.3;}
+.product-desc{font-size:0.8rem;color:var(--muted);line-height:1.5;margin-bottom:10px;}
+.product-footer{display:flex;align-items:center;justify-content:space-between;}
+.price-wrap{display:flex;align-items:center;gap:7px;}
+.current-price{font-size:1.05rem;font-weight:900;color:var(--primary);}
+.old-price{font-size:0.82rem;color:var(--muted);text-decoration:line-through;}
+.add-cart-btn{background:var(--primary);color:#fff;border:none;border-radius:10px;padding:7px 14px;font-size:0.82rem;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;transition:background 0.2s;}
+.add-cart-btn:hover{background:#e55a5a;}
+.empty-products{text-align:center;padding:60px 20px;grid-column:1/-1;color:var(--muted);}
+.empty-products .big{font-size:4rem;margin-bottom:12px;}
+
+/* CART PANEL */
+#cart-panel{position:fixed;right:0;top:0;bottom:0;width:380px;z-index:300;background:#fff;border-left:2px solid var(--border);box-shadow:-8px 0 40px rgba(0,0,0,0.1);transform:translateX(110%);transition:transform 0.3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;}
+#cart-panel.open{transform:translateX(0);}
+.cart-header{padding:20px;border-bottom:2px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.cart-title{font-family:'Fredoka One',cursive;font-size:1.3rem;color:var(--dark);}
+.cart-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted);}
+#cart-items{flex:1;overflow-y:auto;padding:16px;}
+.cart-item{display:flex;align-items:center;gap:10px;padding:10px;background:var(--light);border-radius:12px;margin-bottom:10px;}
+.cart-item-img{width:52px;height:52px;border-radius:10px;background:#e8f4fd;display:flex;align-items:center;justify-content:center;font-size:1.6rem;overflow:hidden;flex-shrink:0;}
+.cart-item-img img{width:100%;height:100%;object-fit:cover;}
+.cart-item-info{flex:1;}
+.cart-item-name{font-size:0.86rem;font-weight:700;color:var(--dark);}
+.cart-item-price{font-size:0.8rem;color:var(--primary);font-weight:700;}
+.cart-qty{display:flex;align-items:center;gap:7px;}
+.qty-btn{background:var(--primary);color:#fff;border:none;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:0.9rem;font-weight:700;}
+.cart-footer{padding:16px;border-top:2px solid var(--border);}
+.cart-total{display:flex;justify-content:space-between;font-weight:800;font-size:1.05rem;margin-bottom:14px;color:var(--dark);}
+.checkout-btn{width:100%;background:linear-gradient(135deg,var(--primary),var(--purple));color:#fff;border:none;padding:13px;border-radius:14px;font-size:0.95rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:opacity 0.2s;}
+.checkout-btn:hover{opacity:0.9;}
+.empty-cart{text-align:center;color:var(--muted);padding:40px 0;font-size:0.9rem;}
+.empty-cart .big{font-size:3rem;margin-bottom:10px;}
+
+/* CHECKOUT MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.checkout-modal{background:#fff;border-radius:20px;padding:28px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;}
+.checkout-modal h2{font-family:'Fredoka One',cursive;font-size:1.5rem;color:var(--dark);margin-bottom:6px;}
+.checkout-modal .sub{color:var(--muted);font-size:0.84rem;margin-bottom:20px;}
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:0.78rem;font-weight:700;color:var(--text);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.04em;}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.9rem;color:var(--text);transition:border-color 0.2s;background:#fff;}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{outline:none;border-color:var(--primary);}
+.form-group textarea{resize:vertical;min-height:70px;}
+.payment-tabs{display:flex;gap:10px;margin-bottom:16px;}
+.pay-tab{flex:1;padding:10px;border:2px solid var(--border);border-radius:12px;text-align:center;cursor:pointer;transition:all 0.2s;font-size:0.84rem;font-weight:700;}
+.pay-tab.active{border-color:var(--primary);background:rgba(255,107,107,0.06);color:var(--primary);}
+.pay-tab:hover{border-color:var(--primary);}
+.upi-section{display:none;}
+.upi-section.show{display:block;}
+.qr-box{background:#f8f8f8;border-radius:12px;padding:14px;text-align:center;margin-bottom:12px;border:1px solid var(--border);}
+.qr-box img{width:160px;height:160px;object-fit:contain;}
+.no-qr{background:#fff3f3;border-radius:10px;padding:14px;text-align:center;color:var(--primary);font-size:0.84rem;margin-bottom:12px;}
+.order-summary{background:var(--light);border-radius:12px;padding:14px;margin-bottom:16px;}
+.order-summary h4{font-size:0.84rem;font-weight:800;margin-bottom:10px;color:var(--dark);}
+.summary-item{display:flex;justify-content:space-between;font-size:0.82rem;padding:4px 0;border-bottom:1px solid var(--border);}
+.summary-item:last-child{border-bottom:none;font-weight:800;color:var(--primary);font-size:0.9rem;}
+.place-order-btn{width:100%;background:linear-gradient(135deg,var(--primary),var(--purple));color:#fff;border:none;padding:13px;border-radius:14px;font-size:1rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-bottom:8px;}
+.cancel-btn{width:100%;background:transparent;color:var(--muted);border:2px solid var(--border);padding:10px;border-radius:12px;font-size:0.88rem;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;}
+.cancel-btn:hover{border-color:var(--primary);color:var(--primary);}
+
+/* SUCCESS MODAL */
+.success-modal{background:#fff;border-radius:20px;padding:36px;max-width:380px;width:100%;text-align:center;}
+.success-modal h2{font-family:'Fredoka One',cursive;font-size:1.6rem;color:var(--dark);margin-bottom:10px;}
+.success-modal p{color:var(--muted);font-size:0.9rem;line-height:1.6;margin-bottom:22px;}
+
+/* FEATURES */
+#features{background:var(--white);}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px;}
+.feature-card{background:var(--light);border-radius:18px;padding:24px;text-align:center;}
+.feature-icon{font-size:2.5rem;margin-bottom:12px;}
+.feature-title{font-size:0.95rem;font-weight:800;color:var(--dark);margin-bottom:6px;}
+.feature-desc{font-size:0.82rem;color:var(--muted);line-height:1.6;}
+
+/* FOOTER */
+footer{background:var(--dark);color:rgba(255,255,255,0.6);padding:44px 5% 26px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:36px;}
+footer .logo{font-family:'Fredoka One',cursive;font-size:1.4rem;background:linear-gradient(135deg,var(--primary),var(--yellow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block;margin-bottom:10px;}
+footer p{font-size:0.84rem;line-height:1.7;max-width:260px;}
+footer h4{color:rgba(255,255,255,0.9);font-size:0.82rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;}
+footer ul{list-style:none;}
+footer ul li{font-size:0.86rem;margin-bottom:8px;cursor:pointer;transition:color 0.2s;}
+footer ul li:hover{color:var(--yellow);}
+.footer-bottom{background:var(--dark);text-align:center;padding:12px 5%;border-top:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.25);font-size:0.76rem;}
+
+/* TOAST */
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--dark);color:#fff;padding:10px 20px;border-radius:28px;font-size:0.85rem;font-weight:700;opacity:0;transition:opacity 0.3s,transform 0.3s;pointer-events:none;z-index:500;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media(max-width:768px){.nav-links a:not(.cart-btn){display:none;}.products-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));}.cat-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));}footer{grid-template-columns:1fr;}#cart-panel{width:100%;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" id="nav-logo">ToyLand</div>
+  <div class="nav-links">
+    <a href="#categories">Categories</a>
+    <a href="#products">Shop</a>
+    <a href="#features">About</a>
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒 Cart <span class="cart-badge" id="cart-badge">0</span>
+    </button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-tag">🎉 New Arrivals Every Week</span>
+    <h1>Play, Learn &<br/><span>Have Fun!</span></h1>
+    <p>Discover the best toys for kids of all ages. From educational games to action figures — we've got it all!</p>
+    <div class="hero-btns">
+      <button class="btn-white" onclick="scroll2('products')">Shop Now 🛍️</button>
+      <button class="btn-outline-w" onclick="scroll2('categories')">Browse Categories</button>
+    </div>
+    <div class="hero-emojis">🧸 🚗 🎮 🧩 🪀 🎯</div>
+  </div>
+</section>
+
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num" id="stat-products">0</div><div class="stat-lbl">Products</div></div>
+  <div class="stat-item"><div class="stat-num">500+</div><div class="stat-lbl">Happy Kids</div></div>
+  <div class="stat-item"><div class="stat-num">7</div><div class="stat-lbl">Categories</div></div>
+  <div class="stat-item"><div class="stat-num">⭐ 4.9</div><div class="stat-lbl">Rating</div></div>
+</div>
+
+<section id="categories">
+  <div class="section-header">
+    <div class="section-tag">Shop by Type</div>
+    <div class="section-title">Browse Categories</div>
+    <div class="section-sub">Find the perfect toy for every kind of kid</div>
+  </div>
+  <div class="cat-grid" id="catGrid"></div>
+</section>
+
+<section id="products">
+  <div class="products-toolbar">
+    <h3 id="products-heading">All Toys</h3>
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="search-input" placeholder="Search toys…" oninput="searchProducts()"/>
+    </div>
+  </div>
+  <div class="products-grid" id="productsGrid">
+    <div class="empty-products"><div class="big">⏳</div><p>Loading toys…</p></div>
+  </div>
+</section>
+
+<section id="features" style="background:var(--white)">
+  <div class="section-header">
+    <div class="section-tag">Why Choose Us</div>
+    <div class="section-title">We Love Kids! 💝</div>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card"><div class="feature-icon">🚚</div><div class="feature-title">Fast Delivery</div><div class="feature-desc">Get your toys delivered to your doorstep quickly and safely.</div></div>
+    <div class="feature-card"><div class="feature-icon">✅</div><div class="feature-title">Safe & Certified</div><div class="feature-desc">All toys are safety tested and certified for children of all ages.</div></div>
+    <div class="feature-card"><div class="feature-icon">💰</div><div class="feature-title">Best Prices</div><div class="feature-desc">We offer the best prices with regular discounts and offers.</div></div>
+    <div class="feature-card"><div class="feature-icon">🔄</div><div class="feature-title">Easy Returns</div><div class="feature-desc">Not happy? Return within 7 days — no questions asked.</div></div>
+  </div>
+</section>
+
+<footer>
+  <div>
+    <span class="logo" id="footer-logo">ToyLand</span>
+    <p id="footer-addr">The happiest toy store for kids of all ages.</p>
+  </div>
+  <div>
+    <h4>Quick Links</h4>
+    <ul>
+      <li onclick="scroll2('categories')">Categories</li>
+      <li onclick="scroll2('products')">All Products</li>
+      <li onclick="scroll2('features')">About Us</li>
+    </ul>
+  </div>
+  <div>
+    <h4>Contact</h4>
+    <ul id="footer-contact">
+      <li>📞 Call us</li>
+      <li>💬 WhatsApp</li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">© 2025 ToyLand. Made with ❤️ for kids!</div>
+
+<!-- CART PANEL -->
+<div id="cart-panel">
+  <div class="cart-header">
+    <span class="cart-title">🛒 Your Cart</span>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div id="cart-items"></div>
+  <div class="cart-footer">
+    <div class="cart-total"><span>Total</span><span id="cart-total">₹0</span></div>
+    <button class="checkout-btn" onclick="openCheckout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkout-modal">
+  <div class="checkout-modal">
+    <h2>🛍️ Checkout</h2>
+    <div class="sub">Fill in your details to place the order</div>
+
+    <div class="order-summary" id="order-summary"></div>
+
+    <div class="form-group"><label>Full Name *</label><input type="text" id="c-name" placeholder="Your full name"/></div>
+    <div class="form-group"><label>Phone Number *</label><input type="tel" id="c-phone" placeholder="+91 98765 43210"/></div>
+    <div class="form-group"><label>Email (optional)</label><input type="email" id="c-email" placeholder="your@email.com"/></div>
+    <div class="form-group"><label>Delivery Address *</label><textarea id="c-address" placeholder="House no, Street, City, Pincode…"></textarea></div>
+    <div class="form-group"><label>Notes (optional)</label><input type="text" id="c-notes" placeholder="Any special instructions…"/></div>
+
+    <div class="form-group"><label>Payment Method *</label></div>
+    <div class="payment-tabs">
+      <div class="pay-tab active" id="tab-cod" onclick="selectPayment('COD')">💵 Cash on Delivery</div>
+      <div class="pay-tab" id="tab-upi" onclick="selectPayment('UPI')">📱 UPI / QR Pay</div>
+    </div>
+
+    <div class="upi-section" id="upi-section">
+      <div id="qr-container"></div>
+      <div class="form-group">
+        <label>UPI Transaction ID *</label>
+        <input type="text" id="c-txn" placeholder="e.g. 426789123456"/>
+        <div style="font-size:0.74rem;color:var(--muted);margin-top:3px">Found in your UPI app after payment</div>
+      </div>
+    </div>
+
+    <button class="place-order-btn" id="place-btn" onclick="placeOrder()">🎉 Place Order</button>
+    <button class="cancel-btn" onclick="document.getElementById('checkout-modal').classList.remove('open')">Cancel</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="modal-overlay" id="success-modal">
+  <div class="success-modal">
+    <div style="font-size:3.5rem;margin-bottom:12px">🎉</div>
+    <h2>Order Placed!</h2>
+    <p id="success-msg">Thank you! Your order has been placed successfully. We will contact you shortly to confirm delivery.</p>
+    <button class="btn-white" style="background:var(--primary);color:#fff;padding:12px 28px;border-radius:14px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem" onclick="document.getElementById('success-modal').classList.remove('open')">Continue Shopping 🛍️</button>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = [
+  {name:'All',emoji:'🎪',value:'all'},
+  {name:'Action Figures',emoji:'🦸',value:'Action Figures'},
+  {name:'Board Games',emoji:'🎲',value:'Board Games'},
+  {name:'Educational',emoji:'📚',value:'Educational Toys'},
+  {name:'Soft Toys',emoji:'🧸',value:'Soft Toys'},
+  {name:'Outdoor Toys',emoji:'⚽',value:'Outdoor Toys'},
+  {name:'Baby Toys',emoji:'🍼',value:'Baby Toys'},
+  {name:'Vehicles',emoji:'🚗',value:'Vehicles'},
+];
+
+let allProducts=[], cart={}, currentCat='all', settings={}, payMethod='COD';
+
+function scroll2(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+
+async function loadSettings(){
+  try{
+    const r=await fetch('/api/settings');settings=await r.json();
+    if(settings.shop_name){
+      document.title=settings.shop_name+' — Fun for Everyone!';
+      document.getElementById('nav-logo').textContent=settings.shop_name;
+      document.getElementById('footer-logo').textContent=settings.shop_name;
+    }
+    if(settings.shop_address) document.getElementById('footer-addr').textContent=settings.shop_address;
+    if(settings.whatsapp){
+      document.getElementById('footer-contact').innerHTML=`<li>💬 <a href="https://wa.me/${settings.whatsapp}" target="_blank" style="color:inherit">WhatsApp Us</a></li>`;
+    }
+  }catch(e){}
+}
+
+async function loadProducts(){
+  try{
+    const r=await fetch('/api/products');
+    allProducts=await r.json();
+    document.getElementById('stat-products').textContent=allProducts.length+'+';
+    renderCategories();
+    renderProducts(allProducts);
+  }catch(e){
+    document.getElementById('productsGrid').innerHTML='<div class="empty-products"><div class="big">⚠️</div><p>Could not load products.</p></div>';
+  }
+}
+
+function renderCategories(){
+  const grid=document.getElementById('catGrid');
+  grid.innerHTML=CATEGORIES.map(c=>{
+    const count=c.value==='all'?allProducts.length:allProducts.filter(p=>p.category===c.value).length;
+    return `<div class="cat-card ${currentCat===c.value?'active':''}" onclick="filterByCategory('${c.value}',this)">
+      <div class="cat-emoji">${c.emoji}</div>
+      <div class="cat-name">${c.name}</div>
+      <div class="cat-count">${count} items</div>
+    </div>`;
+  }).join('');
+}
+
+function filterByCategory(cat,el){
+  currentCat=cat;
+  document.querySelectorAll('.cat-card').forEach(c=>c.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const catObj=CATEGORIES.find(c=>c.value===cat);
+  document.getElementById('products-heading').textContent=(catObj?catObj.name+' ':'All ')+'Toys';
+  const filtered=cat==='all'?allProducts:allProducts.filter(p=>p.category===cat);
+  renderProducts(filtered);
+  scroll2('products');
+}
+
+function searchProducts(){
+  const q=document.getElementById('search-input').value.toLowerCase();
+  const filtered=allProducts.filter(p=>p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)||(p.description||'').toLowerCase().includes(q));
+  renderProducts(filtered);
+}
+
+function renderProducts(items){
+  const grid=document.getElementById('productsGrid');
+  if(!items.length){grid.innerHTML='<div class="empty-products"><div class="big">🔍</div><p>No toys found.</p></div>';return;}
+  grid.innerHTML=items.map(item=>`
+    <div class="product-card">
+      <div class="product-img">
+        ${item.image?`<img src="${item.image}" alt="${item.name}" onerror="this.style.display='none';this.nextSibling.style.display='flex'"/><div class="fallback" style="display:none">🧸</div>`:`<div class="fallback">🧸</div>`}
+        ${item.featured?'<span class="badge-featured">⭐ Featured</span>':''}
+        ${item.old_price?'<span class="badge-sale">SALE</span>':''}
+      </div>
+      <div class="product-body">
+        <div class="product-category">${item.category}</div>
+        <div class="product-name">${item.name}</div>
+        <div class="product-desc">${(item.description||'').substring(0,60)}${(item.description||'').length>60?'…':''}</div>
+        <div class="product-footer">
+          <div class="price-wrap">
+            <span class="current-price">₹${parseFloat(item.price).toFixed(0)}</span>
+            ${item.old_price?`<span class="old-price">₹${parseFloat(item.old_price).toFixed(0)}</span>`:''}
+          </div>
+          <button class="add-cart-btn" onclick="addToCart(${item.id})">+ Add</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ── CART ─────────────────────────────────────────────────────────────────
+function addToCart(id){
+  const item=allProducts.find(p=>p.id===id);
+  if(!item)return;
+  cart[id]=cart[id]?{...cart[id],qty:cart[id].qty+1}:{...item,qty:1};
+  updateCartUI();showToast('🎉 '+item.name+' added to cart!');
+}
+function changeQty(id,delta){if(!cart[id])return;cart[id].qty+=delta;if(cart[id].qty<=0)delete cart[id];updateCartUI();}
+function updateCartUI(){
+  const items=Object.values(cart);
+  const total=items.reduce((s,i)=>s+parseFloat(i.price)*i.qty,0);
+  const count=items.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cart-badge').textContent=count;
+  document.getElementById('cart-total').textContent='₹'+total.toFixed(0);
+  const c=document.getElementById('cart-items');
+  if(!items.length){c.innerHTML='<div class="empty-cart"><div class="big">🛒</div><p>Your cart is empty!<br>Add some toys.</p></div>';return;}
+  c.innerHTML=items.map(i=>`
+    <div class="cart-item">
+      <div class="cart-item-img">${i.image?`<img src="${i.image}" alt="">`:'🧸'}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${i.name}</div>
+        <div class="cart-item-price">₹${parseFloat(i.price).toFixed(0)} × ${i.qty}</div>
+      </div>
+      <div class="cart-qty">
+        <button class="qty-btn" onclick="changeQty(${i.id},-1)">−</button>
+        <span style="font-weight:700;min-width:20px;text-align:center">${i.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${i.id},1)">+</button>
+      </div>
+    </div>`).join('');
+}
+function toggleCart(){document.getElementById('cart-panel').classList.toggle('open');}
+
+// ── CHECKOUT ──────────────────────────────────────────────────────────────
+function openCheckout(){
+  const items=Object.values(cart);
+  if(!items.length){showToast('Add items to cart first!');return;}
+  const total=items.reduce((s,i)=>s+parseFloat(i.price)*i.qty,0);
+  document.getElementById('order-summary').innerHTML=`
+    <h4>Order Summary</h4>
+    ${items.map(i=>`<div class="summary-item"><span>${i.name} × ${i.qty}</span><span>₹${(parseFloat(i.price)*i.qty).toFixed(0)}</span></div>`).join('')}
+    <div class="summary-item"><span>Total</span><span>₹${total.toFixed(0)}</span></div>`;
+  document.getElementById('checkout-modal').classList.add('open');
+  document.getElementById('cart-panel').classList.remove('open');
+  loadQR();
+}
+
+function loadQR(){
+  const qr=settings.payment_qr;
+  document.getElementById('qr-container').innerHTML=qr
+    ?`<div class="qr-box"><img src="${qr}" alt="UPI QR"/><p style="font-size:0.78rem;color:var(--muted);margin-top:6px">Scan to pay via GPay / PhonePe / Paytm</p></div>`
+    :`<div class="no-qr">⚠️ UPI QR not available. Please use Cash on Delivery.</div>`;
+}
+
+function selectPayment(method){
+  payMethod=method;
+  document.getElementById('tab-cod').classList.toggle('active',method==='COD');
+  document.getElementById('tab-upi').classList.toggle('active',method==='UPI');
+  document.getElementById('upi-section').classList.toggle('show',method==='UPI');
+}
+
+async function placeOrder(){
+  const name=document.getElementById('c-name').value.trim();
+  const phone=document.getElementById('c-phone').value.trim();
+  const address=document.getElementById('c-address').value.trim();
+  const email=document.getElementById('c-email').value.trim();
+  const notes=document.getElementById('c-notes').value.trim();
+  const txn=document.getElementById('c-txn').value.trim();
+  if(!name){showToast('Please enter your name');return;}
+  if(!phone){showToast('Please enter your phone number');return;}
+  if(!address){showToast('Please enter your delivery address');return;}
+  if(payMethod==='UPI'&&!txn){showToast('Please enter UPI Transaction ID');return;}
+
+  const items=Object.values(cart);
+  const total=items.reduce((s,i)=>s+parseFloat(i.price)*i.qty,0);
+
+  const btn=document.getElementById('place-btn');
+  btn.disabled=true;btn.textContent='Placing order…';
+
+  try{
+    const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name,phone,email,address,notes,payment_method:payMethod,transaction_id:txn,
+        total:total.toFixed(2),items:items.map(i=>({id:i.id,name:i.name,category:i.category,image:i.image||'',price:parseFloat(i.price),qty:i.qty}))})});
+    const d=await r.json();
+    if(d.success){
+      document.getElementById('checkout-modal').classList.remove('open');
+      cart={};updateCartUI();
+      document.getElementById('success-msg').textContent=
+        payMethod==='COD'
+          ?'Your order has been placed! We will call you to confirm delivery details.'
+          :'Your order has been placed! We will verify your payment and confirm shortly.';
+      document.getElementById('success-modal').classList.add('open');
+      // Clear form
+      ['c-name','c-phone','c-email','c-address','c-notes','c-txn'].forEach(id=>document.getElementById(id).value='');
+    }else showToast(d.error||'Failed to place order');
+  }catch(e){showToast('Server error.');}
+  finally{btn.disabled=false;btn.textContent='🎉 Place Order';}
+}
+
+loadSettings();
+loadProducts();
+updateCartUI();
+</script>
+</body>
+</html>

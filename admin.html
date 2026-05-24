@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin — ToyLand</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{--primary:#FF6B6B;--secondary:#4ECDC4;--yellow:#FFE66D;--purple:#A855F7;--blue:#3B82F6;--dark:#1F2937;--text:#374151;--muted:#6B7280;--light:#F9FAFB;--white:#FFFFFF;--border:#E5E7EB;--success:#16A34A;--danger:#DC2626;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--light);color:var(--text);display:flex;min-height:100vh;}
+.sidebar{width:230px;min-height:100vh;background:var(--dark);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;padding:24px 0;}
+.sidebar-logo{font-family:'Fredoka One',cursive;font-size:1.4rem;padding:0 20px 22px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.sidebar-logo span{background:linear-gradient(135deg,var(--primary),var(--yellow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sidebar-logo small{display:block;font-family:'Nunito',sans-serif;font-size:0.65rem;color:rgba(255,255,255,0.35);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin-top:2px;}
+.sidebar-nav{flex:1;padding:14px 0;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 20px;cursor:pointer;color:rgba(255,255,255,0.55);font-size:0.86rem;font-weight:700;transition:all 0.2s;border-left:3px solid transparent;}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,0.06);}
+.nav-item.active{color:#fff;background:rgba(255,107,107,0.15);border-left-color:var(--primary);}
+.sidebar-footer{padding:14px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:8px;}
+.back-btn{display:block;text-align:center;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);padding:8px;border-radius:9px;font-size:0.78rem;font-weight:700;text-decoration:none;transition:background 0.2s;}
+.back-btn:hover{background:rgba(255,255,255,0.15);}
+.logout-btn{display:block;text-align:center;background:rgba(255,107,107,0.15);color:var(--primary);padding:8px;border-radius:9px;font-size:0.78rem;font-weight:700;cursor:pointer;border:none;font-family:'Nunito',sans-serif;}
+.logout-btn:hover{background:rgba(255,107,107,0.25);}
+.main{margin-left:230px;flex:1;padding:28px;}
+.page{display:none;}.page.active{display:block;}
+.page-header{margin-bottom:24px;}
+.page-header h1{font-family:'Fredoka One',cursive;font-size:1.7rem;color:var(--dark);}
+.page-header p{color:var(--muted);font-size:0.84rem;margin-top:3px;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stat-card{background:#fff;border-radius:14px;padding:18px;border:1px solid var(--border);position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--accent,var(--primary));}
+.stat-card .lbl{font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:7px;}
+.stat-card .val{font-family:'Fredoka One',cursive;font-size:1.9rem;color:var(--dark);}
+.stat-card .sub{font-size:0.74rem;color:var(--muted);margin-top:4px;}
+.table-card{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:18px;}
+.table-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.table-header h3{font-size:0.95rem;font-weight:800;color:var(--dark);}
+table{width:100%;border-collapse:collapse;}
+th{font-size:0.7rem;font-weight:800;letter-spacing:0.07em;color:var(--muted);text-transform:uppercase;padding:10px 18px;text-align:left;border-bottom:1px solid var(--border);}
+td{padding:11px 18px;font-size:0.84rem;border-bottom:1px solid #F3F4F6;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#FAFAFA;}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:0.69rem;font-weight:700;}
+.badge-pending{background:#FEF3C7;color:#D97706;}
+.badge-processing{background:#DBEAFE;color:#2563EB;}
+.badge-delivered{background:#D1FAE5;color:#059669;}
+.badge-cancelled{background:#FEE2E2;color:#DC2626;}
+.badge-cod{background:#F3F4F6;color:var(--muted);}
+.badge-upi{background:#EDE9FE;color:var(--purple);}
+.charts-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:20px;}
+.chart-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px;}
+.chart-card h3{font-size:0.84rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:14px;}
+.chart-wrap{position:relative;height:220px;}
+.add-form{background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px;}
+.add-form h3{font-size:0.9rem;font-weight:800;color:var(--dark);margin-bottom:16px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.fg{margin-bottom:12px;}
+.fg label{display:block;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em;}
+.fg input,.fg select,.fg textarea{width:100%;padding:8px 11px;border-radius:8px;background:var(--light);border:1.5px solid var(--border);color:var(--text);font-family:'Nunito',sans-serif;font-size:0.86rem;font-weight:600;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--primary);}
+.fg textarea{resize:vertical;min-height:60px;}
+.img-upload-box{border:2px dashed #E5E7EB;border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:border-color 0.2s;}
+.img-upload-box:hover{border-color:var(--primary);}
+.img-upload-box p{font-size:0.78rem;color:var(--muted);font-weight:600;}
+.img-prev{width:100%;max-height:100px;object-fit:cover;border-radius:8px;margin-top:8px;display:none;}
+.btn-add{background:linear-gradient(135deg,var(--primary),var(--purple));color:#fff;border:none;padding:10px 22px;border-radius:10px;font-weight:800;font-size:0.86rem;cursor:pointer;font-family:'Nunito',sans-serif;transition:opacity 0.2s;}
+.btn-add:hover{opacity:0.88;}
+.products-toolbar{display:flex;align-items:center;gap:9px;margin-bottom:16px;flex-wrap:wrap;}
+.search-input{padding:7px 12px;border-radius:8px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-family:'Nunito',sans-serif;font-size:0.84rem;font-weight:600;width:190px;}
+.search-input:focus{outline:none;border-color:var(--primary);}
+.cat-filter{padding:7px 12px;border-radius:8px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-family:'Nunito',sans-serif;font-size:0.84rem;font-weight:600;cursor:pointer;}
+.btn-del-all{padding:7px 13px;border-radius:8px;background:#FEE2E2;color:var(--danger);border:1px solid #FECACA;font-size:0.78rem;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+.products-grid-admin{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+.prod-card{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.prod-card.unavail{opacity:0.45;border-style:dashed;}
+.prod-card-img{height:130px;background:#f0f4ff;display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden;position:relative;}
+.prod-card-img img{width:100%;height:100%;object-fit:cover;}
+.prod-card-body{padding:12px;}
+.prod-name{font-size:0.92rem;font-weight:800;color:var(--dark);margin-bottom:2px;}
+.prod-meta{font-size:0.72rem;color:var(--muted);font-weight:600;margin-bottom:8px;}
+.prod-price-row{display:flex;align-items:center;justify-content:space-between;}
+.prod-price{font-size:0.95rem;font-weight:900;color:var(--primary);}
+.prod-actions{display:flex;gap:5px;flex-wrap:wrap;}
+.btn-sm{padding:4px 9px;border-radius:6px;font-size:0.72rem;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;border:none;}
+.btn-edit{background:#DBEAFE;color:#2563EB;}
+.btn-del{background:#FEE2E2;color:var(--danger);}
+.btn-tog{background:#D1FAE5;color:var(--success);}
+.btn-tog.off{background:#FEE2E2;color:var(--danger);}
+.btn-feat{background:#FEF3C7;color:#D97706;}
+.btn-sm:hover{opacity:0.75;}
+.status-select{background:transparent;border:1.5px solid var(--border);color:var(--text);border-radius:7px;padding:3px 7px;font-family:'Nunito',sans-serif;font-size:0.74rem;font-weight:700;cursor:pointer;}
+.settings-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px;max-width:500px;margin-bottom:18px;}
+.settings-card h3{font-size:0.9rem;font-weight:800;color:var(--dark);margin-bottom:14px;}
+.qr-preview-wrap{background:#f9fafb;border-radius:10px;padding:14px;margin-bottom:14px;display:flex;align-items:center;gap:14px;border:1px solid var(--border);}
+.qr-preview-wrap img{width:70px;height:70px;object-fit:contain;border-radius:8px;background:#fff;padding:4px;}
+.no-qr-msg{background:#FEF3C7;border-radius:8px;padding:12px;font-size:0.82rem;color:#D97706;font-weight:600;margin-bottom:14px;}
+.confirm-overlay{display:none;position:fixed;inset:0;z-index:900;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;}
+.confirm-overlay.open{display:flex;}
+.confirm-box{background:#fff;border-radius:18px;padding:28px;max-width:340px;width:90%;text-align:center;}
+.confirm-box h3{font-family:'Fredoka One',cursive;font-size:1.2rem;margin-bottom:8px;color:var(--dark);}
+.confirm-box p{color:var(--muted);font-size:0.84rem;margin-bottom:20px;}
+.confirm-btns{display:flex;gap:10px;justify-content:center;}
+.cbtn{padding:9px 22px;border-radius:10px;font-size:0.86rem;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;border:none;}
+.cbtn-cancel{background:var(--light);color:var(--muted);}
+.cbtn-confirm{background:var(--danger);color:#fff;}
+#toast{position:fixed;bottom:20px;right:20px;background:var(--dark);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:0.82rem;font-weight:700;opacity:0;transform:translateY(8px);transition:all 0.3s;pointer-events:none;z-index:999;}
+#toast.show{opacity:1;transform:translateY(0);}
+.empty-state{padding:28px;text-align:center;color:var(--muted);font-size:0.86rem;}
+.top-prods-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.lb-item{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--border);}
+.lb-rank{font-family:'Fredoka One',cursive;font-size:1rem;color:var(--muted);width:20px;}
+.lb-info{flex:1;}
+.lb-name{font-size:0.86rem;font-weight:700;color:var(--dark);}
+.lb-sub{font-size:0.72rem;color:var(--muted);}
+.lb-bar-wrap{width:80px;}
+.lb-bar{height:5px;background:var(--primary);border-radius:3px;}
+.lb-count{font-size:0.82rem;font-weight:800;color:var(--primary);min-width:30px;text-align:right;}
+@media(max-width:900px){.stats-grid{grid-template-columns:1fr 1fr;}.charts-grid{grid-template-columns:1fr;}.top-prods-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo"><span>🧸 ToyLand</span><small>Admin Portal</small></div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><span>📊</span> Dashboard</div>
+    <div class="nav-item" onclick="showPage('orders',this)"><span>📦</span> Orders</div>
+    <div class="nav-item" onclick="showPage('products',this)"><span>🧸</span> Products</div>
+    <div class="nav-item" onclick="showPage('settings',this)"><span>⚙️</span> Settings</div>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="/" class="back-btn">← Back to Shop</a>
+    <button class="logout-btn" onclick="doLogout()">Logout</button>
+  </div>
+</aside>
+
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header"><h1>Dashboard 📊</h1><p>Only <strong>Delivered</strong> orders count toward revenue.</p></div>
+    <div class="stats-grid">
+      <div class="stat-card" style="--accent:var(--primary)"><div class="lbl">Total Revenue</div><div class="val" id="d-rev">₹0</div><div class="sub">Delivered orders</div></div>
+      <div class="stat-card" style="--accent:var(--success)"><div class="lbl">Total Orders</div><div class="val" id="d-orders">0</div><div class="sub" id="d-orders-sub">—</div></div>
+      <div class="stat-card" style="--accent:var(--yellow)"><div class="lbl">Pending Orders</div><div class="val" id="d-pending">0</div><div class="sub">Need attention</div></div>
+      <div class="stat-card" style="--accent:var(--purple)"><div class="lbl">Products</div><div class="val" id="d-prods">0</div><div class="sub" id="d-prods-sub">—</div></div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card"><h3>Revenue — Last 7 Days</h3><div class="chart-wrap"><canvas id="revChart"></canvas></div></div>
+      <div class="chart-card"><h3>Sales by Category</h3><div class="chart-wrap"><canvas id="catChart"></canvas></div></div>
+    </div>
+    <div class="top-prods-grid">
+      <div class="table-card"><div class="table-header"><h3>🏆 Top Products</h3></div><div style="padding:0 18px" id="top-prods"></div></div>
+      <div class="table-card"><div class="table-header"><h3>🧾 Recent Orders</h3></div><div id="recent-orders"></div></div>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="page" id="page-orders">
+    <div class="page-header"><h1>Orders 📦</h1><p>Manage all customer orders. Mark as Delivered to count in revenue.</p></div>
+    <div class="table-card">
+      <div class="table-header"><h3>All Orders</h3><span style="font-size:0.78rem;color:var(--muted)" id="orders-count"></span></div>
+      <div id="orders-wrap"></div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="page" id="page-products">
+    <div class="page-header"><h1>Products 🧸</h1><p>Add, edit or remove products. Changes show on the shop instantly.</p></div>
+    <div class="add-form">
+      <h3>➕ Add New Product</h3>
+      <div class="form-row-3">
+        <div class="fg"><label>Product Name *</label><input id="p-name" type="text" placeholder="e.g. Teddy Bear"/></div>
+        <div class="fg"><label>Category *</label>
+          <select id="p-cat">
+            <option value="Action Figures">Action Figures</option>
+            <option value="Board Games">Board Games</option>
+            <option value="Educational Toys">Educational Toys</option>
+            <option value="Soft Toys">Soft Toys</option>
+            <option value="Outdoor Toys">Outdoor Toys</option>
+            <option value="Baby Toys">Baby Toys</option>
+            <option value="Vehicles">Vehicles</option>
+          </select>
+        </div>
+        <div class="fg"><label>Price (₹) *</label><input id="p-price" type="number" placeholder="499"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Old Price (₹) — for sale badge</label><input id="p-old-price" type="number" placeholder="699 (optional)"/></div>
+        <div class="fg"><label>Stock Quantity</label><input id="p-stock" type="number" placeholder="50"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Product Image</label>
+          <div class="img-upload-box" onclick="document.getElementById('p-img').click()">
+            <input type="file" id="p-img" accept="image/*" style="display:none" onchange="prevImg(this,'p-prev')"/>
+            <div style="font-size:1.6rem">📷</div>
+            <p id="p-img-lbl">Click to choose image</p>
+            <img id="p-prev" class="img-prev"/>
+          </div>
+        </div>
+        <div class="fg"><label>Description</label><textarea id="p-desc" placeholder="Short description…" style="height:90px"></textarea></div>
+      </div>
+      <div class="fg" style="display:flex;align-items:center;gap:10px">
+        <input type="checkbox" id="p-featured" style="width:16px;height:16px"/>
+        <label for="p-featured" style="font-size:0.84rem;font-weight:700;color:var(--text);text-transform:none;letter-spacing:0">⭐ Mark as Featured Product</label>
+      </div>
+      <button class="btn-add" onclick="addProduct()">+ Add Product</button>
+    </div>
+    <div class="products-toolbar">
+      <input class="search-input" type="text" placeholder="Search products…" oninput="renderProducts()" id="p-search"/>
+      <select class="cat-filter" id="p-cat-filter" onchange="renderProducts()">
+        <option value="all">All Categories</option>
+        <option value="Action Figures">Action Figures</option>
+        <option value="Board Games">Board Games</option>
+        <option value="Educational Toys">Educational Toys</option>
+        <option value="Soft Toys">Soft Toys</option>
+        <option value="Outdoor Toys">Outdoor Toys</option>
+        <option value="Baby Toys">Baby Toys</option>
+        <option value="Vehicles">Vehicles</option>
+      </select>
+      <button class="btn-del-all" onclick="confirmDeleteAll()">🗑 Remove All</button>
+    </div>
+    <div class="products-grid-admin" id="prod-grid"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="page-header"><h1>Settings ⚙️</h1><p>Manage shop info, payment QR and admin password.</p></div>
+
+    <div class="settings-card">
+      <h3>🏪 Shop Information</h3>
+      <div class="fg"><label>Shop Name</label><input id="s-name" type="text" placeholder="ToyLand"/></div>
+      <div class="fg"><label>WhatsApp Number (with country code)</label><input id="s-wa" type="text" placeholder="919876543210"/></div>
+      <div class="fg"><label>Shop Address</label><textarea id="s-addr" placeholder="Your shop address…" style="min-height:60px"></textarea></div>
+      <button class="btn-add" onclick="saveShopInfo()">Save Info</button>
+      <div id="shop-msg" style="font-size:0.8rem;margin-top:8px;display:none;color:var(--success);font-weight:700"></div>
+    </div>
+
+    <div class="settings-card">
+      <h3>📱 Payment QR Code (UPI)</h3>
+      <div id="qr-wrap"></div>
+      <div class="fg"><label>Upload New QR Image</label>
+        <div class="img-upload-box" onclick="document.getElementById('qr-file').click()">
+          <input type="file" id="qr-file" accept="image/*" style="display:none" onchange="prevImg(this,'qr-prev');document.getElementById('qr-fn').textContent=this.files[0]?.name||'Click to choose QR'"/>
+          <div style="font-size:1.4rem">📷</div>
+          <p id="qr-fn">Click to choose QR image</p>
+          <img id="qr-prev" class="img-prev"/>
+        </div>
+      </div>
+      <button class="btn-add" onclick="uploadQR()">Upload QR</button>
+      <div id="qr-msg" style="font-size:0.8rem;margin-top:8px;display:none;font-weight:700"></div>
+    </div>
+
+    <div class="settings-card">
+      <h3>🔐 Change Password</h3>
+      <div class="fg"><label>Current Password</label><input type="password" id="cur-pwd" placeholder="Your current password"/></div>
+      <div class="fg"><label>New Password</label><input type="password" id="new-pwd" placeholder="Minimum 6 characters"/></div>
+      <div class="fg"><label>Confirm New Password</label><input type="password" id="conf-pwd" placeholder="Repeat new password"/></div>
+      <button class="btn-add" onclick="changePwd()">Update Password</button>
+      <div id="pwd-msg" style="font-size:0.8rem;margin-top:8px;display:none;font-weight:700"></div>
+    </div>
+  </div>
+
+</main>
+
+<div class="confirm-overlay" id="confirm-modal">
+  <div class="confirm-box">
+    <div style="font-size:1.8rem;margin-bottom:9px">⚠️</div>
+    <h3 id="cm-title">Are you sure?</h3>
+    <p id="cm-msg">This cannot be undone.</p>
+    <div class="confirm-btns">
+      <button class="cbtn cbtn-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="cbtn cbtn-confirm" id="cm-yes">Confirm</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function closeConfirm(){document.getElementById('confirm-modal').classList.remove('open');}
+function showConfirm(title,msg,fn){document.getElementById('cm-title').textContent=title;document.getElementById('cm-msg').textContent=msg;document.getElementById('cm-yes').onclick=()=>{fn();closeConfirm();};document.getElementById('confirm-modal').classList.add('open');}
+function prevImg(input,id){const p=document.getElementById(id);if(input.files&&input.files[0]){const r=new FileReader();r.onload=e=>{p.src=e.target.result;p.style.display='block';};r.readAsDataURL(input.files[0]);}}
+async function checkAuth(){const r=await fetch('/api/dashboard');if(r.status===401)window.location.href='/admin/login';}
+async function doLogout(){await fetch('/api/admin/logout',{method:'POST'});window.location.href='/admin/login';}
+
+const loaders={dashboard:loadDashboard,orders:loadOrders,products:loadProducts,settings:loadSettings};
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');el.classList.add('active');
+  loaders[id]?.();
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────────────
+let revC,catC;
+async function loadDashboard(){
+  try{
+    const r=await fetch('/api/dashboard');if(r.status===401){window.location.href='/admin/login';return;}
+    const d=await r.json();
+    document.getElementById('d-rev').textContent='₹'+Math.round(d.revenue).toLocaleString();
+    document.getElementById('d-orders').textContent=d.total_orders;
+    document.getElementById('d-orders-sub').textContent=d.completed+' delivered';
+    document.getElementById('d-pending').textContent=d.pending;
+    document.getElementById('d-prods').textContent=d.active_prod;
+    document.getElementById('d-prods-sub').textContent=d.active_prod+' active / '+d.total_prod+' total';
+
+    const today=new Date();
+    const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const labels=Array.from({length:7},(_,i)=>{const x=new Date(today);x.setDate(today.getDate()-6+i);return x.toISOString().split('T')[0];});
+    const revData=labels.map(l=>d.rev_by_day[l]||0);
+    if(revC)revC.destroy();
+    revC=new Chart(document.getElementById('revChart'),{type:'bar',data:{labels:days,datasets:[{label:'Revenue',data:revData,backgroundColor:'rgba(255,107,107,0.6)',borderColor:'#FF6B6B',borderWidth:1,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9CA3AF'},grid:{color:'rgba(0,0,0,0.04)'}},y:{ticks:{color:'#9CA3AF',callback:v=>'₹'+v},grid:{color:'rgba(0,0,0,0.04)'}}}}});
+
+    if(catC)catC.destroy();
+    catC=new Chart(document.getElementById('catChart'),{type:'doughnut',data:{labels:Object.keys(d.cat_data),datasets:[{data:Object.values(d.cat_data),backgroundColor:['#FF6B6B','#4ECDC4','#FFE66D','#A855F7','#3B82F6','#F97316','#10B981'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12}}}}});
+
+    const sorted=d.top_products||[];
+    const maxQty=Math.max(...sorted.map(i=>i.qty),1);
+    document.getElementById('top-prods').innerHTML=sorted.length===0?'<div class="empty-state">No delivered orders yet.</div>'
+      :sorted.map((item,i)=>`<div class="lb-item">
+        <div class="lb-rank">${i+1}</div>
+        <div style="width:32px;height:32px;border-radius:6px;overflow:hidden;background:#f0f4ff;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+          ${item.image?`<img src="${item.image}" style="width:100%;height:100%;object-fit:cover">`:'🧸'}</div>
+        <div class="lb-info"><div class="lb-name">${item.name}</div><div class="lb-sub">${item.category||''}</div></div>
+        <div class="lb-bar-wrap"><div class="lb-bar" style="width:${Math.round((item.qty/maxQty)*100)}%"></div></div>
+        <div class="lb-count">${item.qty}</div>
+      </div>`).join('');
+
+    const ro=await fetch('/api/orders');const orders=await ro.json();const recent=orders.slice(0,6);
+    document.getElementById('recent-orders').innerHTML=recent.length===0?'<div class="empty-state">No orders yet.</div>'
+      :`<table><thead><tr><th>ID</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead><tbody>
+        ${recent.map(o=>`<tr>
+          <td>#${o.id}</td><td>${o.customer_name}</td>
+          <td>₹${parseFloat(o.total).toFixed(0)}</td>
+          <td><span class="badge badge-${o.payment_method.toLowerCase()}">${o.payment_method}</span></td>
+          <td><span class="badge badge-${o.status.toLowerCase()}">${o.status}</span></td>
+        </tr>`).join('')}</tbody></table>`;
+  }catch(e){console.error(e);}
+}
+
+// ── ORDERS ────────────────────────────────────────────────────────────────
+async function loadOrders(){
+  const r=await fetch('/api/orders');if(r.status===401){window.location.href='/admin/login';return;}
+  const orders=await r.json();
+  document.getElementById('orders-count').textContent=orders.length+' total';
+  document.getElementById('orders-wrap').innerHTML=orders.length===0?'<div class="empty-state">No orders yet.</div>'
+    :`<table><thead><tr><th>ID</th><th>Customer</th><th>Phone</th><th>Address</th><th>Items</th><th>Total</th><th>Payment</th><th>TXN ID</th><th>Status</th><th>Update</th></tr></thead><tbody>
+      ${orders.map(o=>`<tr>
+        <td>#${o.id}</td>
+        <td><strong>${o.customer_name}</strong><br/><span style="font-size:0.74rem;color:var(--muted)">${o.customer_email||''}</span></td>
+        <td>${o.customer_phone}</td>
+        <td style="font-size:0.78rem;max-width:140px;color:var(--muted)">${o.customer_address}</td>
+        <td style="font-size:0.78rem;max-width:160px;color:var(--muted)">${(o.items||[]).map(i=>i.name+'×'+i.quantity).join(', ')}</td>
+        <td style="font-weight:800;color:var(--primary)">₹${parseFloat(o.total).toFixed(0)}</td>
+        <td><span class="badge badge-${o.payment_method.toLowerCase()}">${o.payment_method}</span></td>
+        <td style="font-size:0.78rem;color:var(--purple)">${o.transaction_id||'—'}</td>
+        <td><span class="badge badge-${o.status.toLowerCase()}">${o.status}</span></td>
+        <td><select class="status-select" onchange="updateOrder(${o.id},this.value)">
+          <option ${o.status==='Pending'?'selected':''}>Pending</option>
+          <option ${o.status==='Processing'?'selected':''}>Processing</option>
+          <option ${o.status==='Delivered'?'selected':''}>Delivered</option>
+          <option ${o.status==='Cancelled'?'selected':''}>Cancelled</option>
+        </select></td>
+      </tr>`).join('')}</tbody></table>`;
+}
+async function updateOrder(id,status){
+  await fetch('/api/orders/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+  showToast('Order #'+id+' → '+status);loadOrders();
+}
+
+// ── PRODUCTS ──────────────────────────────────────────────────────────────
+let prodCache=[];
+async function loadProducts(){
+  const r=await fetch('/api/products/all');prodCache=await r.json();renderProducts();
+}
+function renderProducts(){
+  const search=(document.getElementById('p-search')||{}).value?.toLowerCase()||'';
+  const cf=(document.getElementById('p-cat-filter')||{}).value||'all';
+  let items=prodCache;
+  if(cf!=='all')items=items.filter(p=>p.category===cf);
+  if(search)items=items.filter(p=>p.name.toLowerCase().includes(search));
+  const grid=document.getElementById('prod-grid');
+  if(!items.length){grid.innerHTML='<p style="color:var(--muted);padding:16px 0;grid-column:1/-1;font-weight:600">No products. Add one above.</p>';return;}
+  grid.innerHTML=items.map(item=>`
+    <div class="prod-card ${!item.available?'unavail':''}">
+      <div class="prod-card-img">
+        ${item.image?`<img src="${item.image}" alt="${item.name}" onerror="this.style.display='none';this.nextSibling.style.display='flex'"/><div style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:3rem">🧸</div>`:`<div>🧸</div>`}
+        ${item.featured?'<span style="position:absolute;top:8px;left:8px;background:#FFE66D;color:#1F2937;font-size:0.65rem;font-weight:800;padding:2px 8px;border-radius:20px">⭐ Featured</span>':''}
+      </div>
+      <div class="prod-card-body">
+        <div class="prod-name">${item.name}</div>
+        <div class="prod-meta">${item.category} · Stock: ${item.stock}</div>
+        <div class="prod-price-row">
+          <div>
+            <span class="prod-price">₹${parseFloat(item.price).toFixed(0)}</span>
+            ${item.old_price?`<span style="font-size:0.74rem;color:var(--muted);text-decoration:line-through;margin-left:4px">₹${parseFloat(item.old_price).toFixed(0)}</span>`:''}
+          </div>
+          <div class="prod-actions">
+            <button class="btn-sm btn-edit" onclick="editProduct(${item.id})">Edit</button>
+            <button class="btn-sm" style="background:#EDE9FE;color:var(--purple)" onclick="changeImage(${item.id})">Img</button>
+            <button class="btn-sm btn-tog ${!item.available?'off':''}" onclick="toggleProd(${item.id},${item.available?0:1})">${item.available?'Hide':'Show'}</button>
+            <button class="btn-sm btn-feat" onclick="toggleFeat(${item.id},${item.featured?0:1})">${item.featured?'Unfeat':'⭐'}</button>
+            <button class="btn-sm btn-del" onclick="confirmDel(${item.id},'${item.name.replace(/'/g,"\\'")}')">Del</button>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+async function addProduct(){
+  const name=document.getElementById('p-name').value.trim();
+  const cat=document.getElementById('p-cat').value;
+  const price=document.getElementById('p-price').value;
+  const old_price=document.getElementById('p-old-price').value;
+  const stock=document.getElementById('p-stock').value||0;
+  const desc=document.getElementById('p-desc').value.trim();
+  const featured=document.getElementById('p-featured').checked?'1':'0';
+  const img=document.getElementById('p-img').files[0];
+  if(!name||!price){showToast('Fill in Name and Price');return;}
+  const fd=new FormData();
+  fd.append('name',name);fd.append('category',cat);fd.append('price',price);
+  fd.append('old_price',old_price);fd.append('stock',stock);fd.append('desc',desc);fd.append('featured',featured);
+  if(img)fd.append('image',img);
+  const r=await fetch('/api/products',{method:'POST',body:fd});
+  const d=await r.json();
+  if(d.success){
+    ['p-name','p-price','p-old-price','p-stock','p-desc'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('p-img').value='';document.getElementById('p-prev').style.display='none';
+    document.getElementById('p-img-lbl').textContent='Click to choose image';
+    document.getElementById('p-featured').checked=false;
+    showToast('✅ "'+name+'" added to shop!');loadProducts();
+  }else showToast(d.error||'Failed');
+}
+
+async function editProduct(id){
+  const item=prodCache.find(p=>p.id===id);if(!item)return;
+  const np=prompt('New price for "'+item.name+'" (current: ₹'+parseFloat(item.price).toFixed(0)+'):');
+  if(np===null)return;const p=parseFloat(np);
+  if(!isNaN(p)&&p>0){await fetch('/api/products/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({price:p})});showToast(item.name+' → ₹'+p);loadProducts();}
+  else showToast('Invalid price');
+}
+function changeImage(id){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const fd=new FormData();fd.append('image',i.files[0]);const r=await fetch('/api/products/'+id,{method:'PUT',body:fd});if((await r.json()).success){showToast('Image updated ✅');loadProducts();}};i.click();}
+async function toggleProd(id,val){await fetch('/api/products/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({available:val})});showToast((prodCache.find(p=>p.id===id)?.name||'Product')+(val?' visible':' hidden'));loadProducts();}
+async function toggleFeat(id,val){await fetch('/api/products/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({featured:val})});showToast('Featured status updated');loadProducts();}
+async function deleteProd(id){await fetch('/api/products/'+id,{method:'DELETE'});showToast('Product deleted');loadProducts();}
+async function deleteAll(){for(const p of prodCache)await fetch('/api/products/'+p.id,{method:'DELETE'});showToast('All products removed');loadProducts();}
+function confirmDel(id,name){showConfirm('Delete "'+name+'"?','This product will be removed from the shop.',()=>deleteProd(id));}
+function confirmDeleteAll(){showConfirm('Remove ALL products?','Every product will be deleted from the shop.',deleteAll);}
+
+// ── SETTINGS ─────────────────────────────────────────────────────────────
+async function loadSettings(){
+  const r=await fetch('/api/settings');const d=await r.json();
+  if(d.shop_name)document.getElementById('s-name').value=d.shop_name;
+  if(d.whatsapp)document.getElementById('s-wa').value=d.whatsapp;
+  if(d.shop_address)document.getElementById('s-addr').value=d.shop_address;
+  const wrap=document.getElementById('qr-wrap');
+  if(d.payment_qr){
+    wrap.innerHTML=`<div class="qr-preview-wrap"><img src="${d.payment_qr}" alt="QR"/><div><strong style="font-size:0.86rem">QR Code Set ✅</strong><p style="font-size:0.78rem;color:var(--muted);margin-top:3px">Customers see this when paying via UPI</p></div></div>`;
+  }else{
+    wrap.innerHTML=`<div class="no-qr-msg">⚠️ No QR uploaded yet. Customers cannot pay via UPI.</div>`;
+  }
+}
+async function saveShopInfo(){
+  const name=document.getElementById('s-name').value.trim();
+  const wa=document.getElementById('s-wa').value.trim();
+  const addr=document.getElementById('s-addr').value.trim();
+  const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shop_name:name,whatsapp:wa,shop_address:addr})});
+  const d=await r.json();
+  const msg=document.getElementById('shop-msg');
+  msg.style.display='block';msg.textContent=d.success?'✅ Shop info saved!':'Failed';
+  msg.style.color=d.success?'var(--success)':'var(--danger)';
+  setTimeout(()=>msg.style.display='none',2500);
+}
+async function uploadQR(){
+  const file=document.getElementById('qr-file').files[0];
+  const msg=document.getElementById('qr-msg');
+  if(!file){msg.style.display='block';msg.textContent='Please select a QR image.';msg.style.color='var(--danger)';return;}
+  const fd=new FormData();fd.append('qr',file);
+  const r=await fetch('/api/settings/qr',{method:'POST',body:fd});
+  const d=await r.json();
+  msg.style.display='block';msg.textContent=d.success?'✅ QR uploaded!':d.error||'Failed';
+  msg.style.color=d.success?'var(--success)':'var(--danger)';
+  if(d.success)loadSettings();
+}
+async function changePwd(){
+  const cur=document.getElementById('cur-pwd').value.trim();
+  const np=document.getElementById('new-pwd').value.trim();
+  const cp=document.getElementById('conf-pwd').value.trim();
+  const msg=document.getElementById('pwd-msg');
+  if(!cur||!np||!cp){msg.style.display='block';msg.textContent='Fill all fields';msg.style.color='var(--danger)';return;}
+  if(np!==cp){msg.style.display='block';msg.textContent='Passwords do not match';msg.style.color='var(--danger)';return;}
+  if(np.length<6){msg.style.display='block';msg.textContent='Min 6 characters';msg.style.color='var(--danger)';return;}
+  const r=await fetch('/api/admin/change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current_password:cur,new_password:np})});
+  const d=await r.json();
+  msg.style.display='block';msg.textContent=d.success?'✅ Password changed!':d.error||'Failed';
+  msg.style.color=d.success?'var(--success)':'var(--danger)';
+  if(d.success){['cur-pwd','new-pwd','conf-pwd'].forEach(id=>document.getElementById(id).value='');}
+}
+
+checkAuth();
+loadDashboard();
+</script>
+</body>
+</html>

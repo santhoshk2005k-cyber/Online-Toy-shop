@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Setup — ToyLand Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.card{background:#fff;border-radius:24px;padding:40px 36px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.logo{font-family:'Fredoka One',cursive;font-size:2rem;background:linear-gradient(135deg,#FF6B6B,#A855F7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin-bottom:6px;}
+.sub{text-align:center;color:#6B7280;font-size:0.84rem;margin-bottom:28px;}
+.badge{display:inline-block;background:rgba(255,107,107,0.1);color:#FF6B6B;font-size:0.72rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:20px;}
+.welcome{background:#f9fafb;border-radius:12px;padding:14px 16px;margin-bottom:22px;font-size:0.84rem;color:#6B7280;line-height:1.6;}
+.welcome strong{color:#FF6B6B;}
+.step{display:flex;align-items:center;gap:8px;font-size:0.74rem;color:#6B7280;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.07em;font-weight:700;}
+.step-num{width:20px;height:20px;border-radius:50%;background:rgba(255,107,107,0.15);color:#FF6B6B;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:800;flex-shrink:0;}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:0.76rem;font-weight:700;color:#374151;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.04em;}
+.fg input{width:100%;padding:11px 14px;border:2px solid #E5E7EB;border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.9rem;color:#374151;transition:border-color 0.2s;}
+.fg input:focus{outline:none;border-color:#FF6B6B;}
+.hint{font-size:0.74rem;color:#9CA3AF;margin-top:3px;}
+.setup-btn{width:100%;background:linear-gradient(135deg,#FF6B6B,#A855F7);color:#fff;border:none;padding:13px;border-radius:12px;font-size:0.95rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;margin-top:6px;transition:opacity 0.2s;}
+.setup-btn:hover{opacity:0.9;}
+.setup-btn:disabled{opacity:0.6;cursor:not-allowed;}
+.msg{padding:10px 14px;border-radius:9px;font-size:0.83rem;font-weight:600;margin-bottom:14px;display:none;}
+.msg.error{background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;display:block;}
+.msg.success{background:#F0FDF4;border:1px solid #BBF7D0;color:#16A34A;display:block;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">🧸 ToyLand</div>
+  <div class="sub">Admin Portal Setup</div>
+  <div style="text-align:center;margin-bottom:18px"><span class="badge">First Time Setup</span></div>
+  <div class="welcome">Welcome, Owner! 👋 Set your <strong>admin email and password</strong>. You'll use these every time you log in to manage your toy shop.</div>
+  <div class="msg" id="msg"></div>
+  <div class="step"><div class="step-num">1</div>Enter your email</div>
+  <div class="fg">
+    <label>Email Address</label>
+    <input type="email" id="s-email" placeholder="owner@toyshop.com"/>
+    <div class="hint">This will be your admin login email</div>
+  </div>
+  <div class="step"><div class="step-num">2</div>Create a password</div>
+  <div class="fg"><label>Password</label><input type="password" id="s-pwd" placeholder="Minimum 6 characters"/></div>
+  <div class="fg">
+    <label>Confirm Password</label>
+    <input type="password" id="s-pwd2" placeholder="Repeat your password" onkeydown="if(event.key==='Enter')doSetup()"/>
+    <div class="hint">Remember this — you'll need it every login</div>
+  </div>
+  <button class="setup-btn" id="setup-btn" onclick="doSetup()">Create Admin Account 🚀</button>
+</div>
+<script>
+async function doSetup(){
+  const email=document.getElementById('s-email').value.trim();
+  const pwd=document.getElementById('s-pwd').value.trim();
+  const pwd2=document.getElementById('s-pwd2').value.trim();
+  const msg=document.getElementById('msg');
+  const btn=document.getElementById('setup-btn');
+  msg.className='msg';
+  if(!email||!email.includes('@')){showMsg('Please enter a valid email address.','error');return;}
+  if(!pwd||pwd.length<6){showMsg('Password must be at least 6 characters.','error');return;}
+  if(pwd!==pwd2){showMsg('Passwords do not match.','error');return;}
+  btn.disabled=true;btn.textContent='Setting up…';
+  try{
+    const r=await fetch('/api/admin/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pwd})});
+    const d=await r.json();
+    if(d.success){showMsg('Account created! Redirecting to login…','success');setTimeout(()=>window.location.href='/admin/login',1800);}
+    else showMsg(d.error||'Setup failed.','error');
+  }catch(e){showMsg('Server error. Is Flask running?','error');}
+  finally{btn.disabled=false;btn.textContent='Create Admin Account 🚀';}
+}
+function showMsg(text,type){const m=document.getElementById('msg');m.textContent=text;m.className='msg '+type;}
+</script>
+</body>
+</html>
